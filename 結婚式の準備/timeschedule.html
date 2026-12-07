@@ -1,0 +1,341 @@
+<title>挙式当日タイムスケジュール</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"><style id="css">
+/* Layout: 左に縦の時間軸（セクションごと）、右にフィードバックの固定サイドバー。スマホでは1列。 */
+:root{
+  --bg:#f7f4f5; --surface:#ffffff; --ink:#2a2630; --muted:#6f6770; --line:#e6dfe3;
+  --accent:#a3506a; --accent-soft:#f4e4ea; --navy:#34405a;
+  --ok:#2f7d55; --ok-soft:#e3f2e9; --warn:#a9621c; --warn-soft:#fbeedd; --bad:#b23a3a; --bad-soft:#f8e2e2;
+  --info:#3c6aa6; --info-soft:#e4edf8;
+  --f-display:"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif;
+  --f-body:"Zen Kaku Gothic New","Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#18161a; --surface:#221f25; --ink:#ede8eb; --muted:#a69ea6; --line:#3a343c;
+  --accent:#e28ea6; --accent-soft:#3c2530; --navy:#b4c1df;
+  --ok:#72c99c; --ok-soft:#1c3328; --warn:#e5a965; --warn-soft:#3a2b19; --bad:#f08a8a; --bad-soft:#3e1f21;
+  --info:#8fb5ea; --info-soft:#1d2a3d; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#18161a; --surface:#221f25; --ink:#ede8eb; --muted:#a69ea6; --line:#3a343c;
+  --accent:#e28ea6; --accent-soft:#3c2530; --navy:#b4c1df;
+  --ok:#72c99c; --ok-soft:#1c3328; --warn:#e5a965; --warn-soft:#3a2b19; --bad:#f08a8a; --bad-soft:#3e1f21;
+  --info:#8fb5ea; --info-soft:#1d2a3d; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.eyebrow{font-size:12px;letter-spacing:.2em;color:var(--accent);font-weight:700}
+h1{font-family:var(--f-display);font-size:clamp(24px,4vw,32px);margin:2px 0 0;line-height:1.25;text-wrap:balance;color:var(--navy)}
+.date{color:var(--muted);font-size:14px;margin-top:2px}
+.savebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.savestate{font-size:13px;color:var(--muted)}
+.savestate.dirty{color:var(--warn);font-weight:700}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{font-size:13px;margin-top:6px}
+.msg.err{color:var(--bad)}
+
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.tile .lbl{font-size:12px;color:var(--muted);font-weight:700}
+.tile .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.tile .big small{font-size:14px;color:var(--muted);font-weight:500}
+.tile .sub{font-size:13px;color:var(--muted)}
+.bar{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ok)}
+.bar.over i{background:var(--bad)}
+.c-bad{color:var(--bad)} .c-ok{color:var(--ok)} .c-warn{color:var(--warn)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static!important}}
+@media (max-width:640px){.summary{grid-template-columns:minmax(0,1fr)}}
+
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;margin-bottom:16px}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;border-bottom:2px solid var(--accent);padding-bottom:8px;margin-bottom:4px}
+.sec-h h2{font-family:var(--f-display);font-size:20px;margin:0;color:var(--navy)}
+.sec-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sec-meta b{color:var(--ink)}
+.sec-target{margin:8px 0 6px;font-size:13px}
+.tl{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:76px 18px minmax(0,1fr) auto;gap:0 10px;padding:10px 0;border-bottom:1px solid var(--line);position:relative}
+.row:last-child{border-bottom:none}
+.time{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;color:var(--muted);line-height:1.35}
+.time b{display:block;font-size:16px;color:var(--accent)}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:8px;top:-10px;bottom:-11px;width:2px;background:var(--accent-soft)}
+.rail::after{content:"";position:absolute;left:3px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.row.par .rail::after{border-style:dashed;border-color:var(--muted)}
+.row.fixed .rail::after{background:var(--accent)}
+.main{min-width:0}
+.ttl{background:none;border:none;padding:0;text-align:left;font-weight:700;font-size:16px;color:var(--ink)}
+.ttl:hover{color:var(--accent)}
+.alert{color:var(--bad);font-weight:700;font-size:14px;margin-top:3px}
+.notes{font-size:13px;color:var(--muted);white-space:pre-wrap;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chip{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.short,.chip.long{background:var(--warn-soft);color:var(--warn)}
+.chip.fix{background:var(--accent-soft);color:var(--accent)}
+.chip.par{background:var(--info-soft);color:var(--info)}
+.ctl{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dur{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.dur button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px;line-height:1}
+.dur button:hover{border-color:var(--accent)}
+.dur input{width:54px;height:30px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.acts{display:flex;gap:4px}
+.acts button{border:none;background:none;color:var(--muted);font-size:12px;padding:2px 6px;border-radius:6px}
+.acts button:hover{background:var(--accent-soft);color:var(--accent)}
+.gap{grid-column:1/-1;font-size:12px;font-weight:700;margin:0 0 6px 86px;padding:2px 8px;border-radius:6px;width:fit-content}
+.gap.plus{background:var(--info-soft);color:var(--info)}
+.gap.minus{background:var(--bad-soft);color:var(--bad)}
+.edit{grid-column:1/-1;margin:10px 0 2px;padding:12px;border:1px dashed var(--accent);border-radius:10px;background:var(--bg);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.edit label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+.edit input[type=text],.edit input[type=time],.edit input[type=number],.edit textarea{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);font-weight:400;font-size:14px;width:100%;min-width:0}
+.edit .w2{grid-column:span 2}.edit .w4{grid-column:1/-1}
+.edit textarea{min-height:64px;resize:vertical}
+.edit .chk{flex-direction:row;align-items:center;gap:6px}
+.edit .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.danger{color:var(--bad)!important;border-color:var(--bad)!important}
+.add{margin:8px 0 4px;border:1px dashed var(--line);background:none;border-radius:8px;padding:6px 12px;color:var(--muted);font-size:13px;width:100%}
+.add:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:640px){
+  .row{grid-template-columns:58px 18px minmax(0,1fr)}
+  .ctl{grid-column:3;flex-direction:row;justify-content:space-between;align-items:center;margin-top:8px}
+  .gap{margin-left:68px}
+  .edit{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.side{position:sticky;top:max(12px,env(safe-area-inset-top,0px))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.panel h3{font-family:var(--f-display);font-size:18px;margin:0 0 8px;color:var(--navy)}
+.panel p.hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+.fb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fb li button{display:block;width:100%;text-align:left;border:none;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.45}
+.fb .bad button{background:var(--bad-soft);color:var(--bad)}
+.fb .warn button{background:var(--warn-soft);color:var(--warn)}
+.fb .info button{background:var(--info-soft);color:var(--info)}
+.fb .ok button{background:var(--ok-soft);color:var(--ok)}
+.adv{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.adv b{color:var(--accent)}
+.legend{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:4px}
+@media (prefers-reduced-motion:no-preference){.row{transition:background .2s}}
+.row.flash{background:var(--accent-soft)}
+</style><div class="wrap" id="app"><p style="color:var(--muted)">タイムスケジュールを読み込んでいます…</p></div><script type="application/json" id="state">{"version": 1, "title": "挙式当日タイムスケジュール", "date": "2027年3月7日（日）", "updated": "2026-12-07T12:00:00.000Z", "sections": [{"id": "s-pre", "name": "挙式まで", "target": null, "items": [{"id": "a1", "title": "お支度", "start": "12:00", "dur": 120, "min": null, "max": null, "notes": "支度（男子待ち）", "parallel": false}, {"id": "a6", "title": "ファーストミート（ふたり・親）", "start": "14:00", "dur": 45, "min": null, "max": null, "notes": "① ふたりのファーストミート：ふたりでチャペルに入る\n② 親ファーストミート（親族対面）：親族9人に先にチャペルに入っておいてもらい、ふたりが外から入る\nカメラマンさんに撮影してもらう\nこの45分の中で司会者さんとの打ち合わせもする", "parallel": false, "alert": "三脚を用意する"}, {"id": "a2", "title": "受付の人 到着", "start": "14:15", "dur": 0, "min": null, "max": null, "notes": "ファーストミートと並行", "parallel": true}, {"id": "a3", "title": "挙式リハーサル", "start": "14:45", "dur": 30, "min": 15, "max": 30, "notes": "", "parallel": false}, {"id": "a4", "title": "挙式セレモニー（人前式・チャペル）", "start": "15:30", "dur": 30, "min": 20, "max": 30, "notes": "司会者へ人前式と伝える／指輪紹介「電話番号が入っております」／写真は持ち込みあり／ジャケットをかけてくれる人と手袋 → 母親？", "parallel": false}, {"id": "a5", "title": "アフターセレモニー（ガーデン）", "start": "16:00", "dur": 20, "min": 20, "max": 30, "notes": "集合写真（1.5万円）／シャボン玉レンタル／バットとボール投げ（男女1回ずつ・景品2つ）／ゴムパッチン or バスケットボールは次回確認", "parallel": false}]}, {"id": "s-recep", "name": "披露宴", "target": 180, "items": [{"id": "b1", "title": "オープニングムービー", "start": "16:30", "dur": 3, "min": 2, "max": 3, "notes": "作成する", "parallel": false}, {"id": "b2", "title": "新郎新婦入場（シルエット入場）", "start": "", "dur": 5, "min": 3, "max": 5, "notes": "イメージを打ち合わせ", "parallel": false}, {"id": "b4", "title": "開宴の辞", "start": "", "dur": 2, "min": 1, "max": 3, "notes": "内容を考える", "parallel": false}, {"id": "b5", "title": "乾杯の準備＆乾杯ご発声（諸本）＋プロフィール紹介", "start": "", "dur": 5, "min": 5, "max": 7, "notes": "プロフィール紹介は乾杯の準備に合わせて司会者さんから（単独の枠はなくした）／原稿を作成する", "parallel": false}, {"id": "b6", "title": "フリータイム（写真）", "start": "", "dur": 15, "min": 15, "max": 20, "notes": "テーブル写真 全15卓（ケーキ後のフリータイムをここにまとめた）／司会者さんにアナウンスしてもらう／15〜20分", "parallel": false}, {"id": "b7", "title": "友人スピーチ", "start": "", "dur": 10, "min": 8, "max": 12, "notes": "新郎友人：林／新婦友人　1人3〜5分×2人＋紹介", "parallel": false}, {"id": "b8", "title": "ケーキ入刀・ファーストバイト", "start": "", "dur": 10, "min": 10, "max": 15, "notes": "スプーン持ち込み？（しゃもじ）", "parallel": false}, {"id": "b9", "title": "お色直し退場", "start": "", "dur": 3, "min": 3, "max": 5, "notes": "退場時に呼ぶ人：おばあちゃん・いとこ？", "parallel": false}, {"id": "b10", "title": "中座（お色直し）・ダービー投票＆プロフィールムービー", "start": "", "dur": 30, "min": 30, "max": 40, "notes": "食事・歓談しながら各卓でドレス当ての予想を記入 → 水泳ダービーの投票用ムービー（選手紹介）を流して各卓で投票 → 歓談 → プロフィールムービー → そのまま再入場", "parallel": false}, {"id": "b11", "title": "再入場・投票発表", "start": "", "dur": 10, "min": 10, "max": 15, "notes": "①景品を先に司会者さんから発表してもらって盛り上げる\n②再入場（ビーム？・スタッフにタンバリンで盛り上げ）\n③投票（ドレス当て）の発表", "parallel": false}, {"id": "b21", "title": "換気", "start": "", "dur": 10, "min": 5, "max": 10, "notes": "5〜10分", "parallel": false}, {"id": "b12", "title": "フリータイム（写真）", "start": "", "dur": 20, "min": 15, "max": 23, "notes": "各テーブルの撮影（全15卓・1卓1〜1.5分）", "parallel": false}, {"id": "b14", "title": "水泳ダービー", "start": "", "dur": 5, "min": null, "max": null, "notes": "中座中に投票用ムービーで予想してもらった分のレース → 結果発表（約5分）", "parallel": false}, {"id": "b13", "title": "余興：フリースロー大会", "start": "", "dur": 20, "min": 13, "max": 20, "notes": "ルール説明 → 新郎新婦対決 → 卓代表（最大15名）の予選 → 決勝（3回続けて全員成功ならじゃんけん）→ 表彰（優勝した卓の全員に景品）→ 南條さんのラスト1本（外したらケツバット）\nリバウンダー：南條さん・中谷なつきさん／ボール2個（メッセージ入り）／司会者さんに実況と手拍子をお願い", "parallel": false}, {"id": "b20", "title": "予備（押したとき用）", "start": "", "dur": 15, "min": null, "max": null, "notes": "進行が押したときの調整用（フリースローがのびたらここで吸収）", "parallel": false}, {"id": "b16", "title": "両親へのプレゼント・スピーチ", "start": "", "dur": 8, "min": 8, "max": 12, "notes": "会場のいちばん後ろ（両親の席側）で行う", "parallel": false}, {"id": "b15", "title": "新郎新婦のスピーチ（最後の挨拶）", "start": "", "dur": 3, "min": 2, "max": 3, "notes": "親謝辞はなし → ふたりの挨拶で締める／いちばん後ろのまま", "parallel": false}, {"id": "b18", "title": "退場", "start": "", "dur": 3, "min": 3, "max": 5, "notes": "いちばん後ろからそのまま歩いて退場", "parallel": false}, {"id": "b19", "title": "エンドロール", "start": "", "dur": 3, "min": 3, "max": 5, "notes": "作成する／エンドロール用のCDを買ってくる", "parallel": false}]}, {"id": "s-post", "name": "送賓〜解散", "target": null, "items": [{"id": "c1", "title": "送賓（4Fロビー）", "start": "", "dur": 30, "min": 20, "max": 30, "notes": "人数や話・写真によって前後（長い人は1時間）／喫煙所は1階", "parallel": false}, {"id": "c2", "title": "お着替え", "start": "", "dur": 15, "min": 15, "max": 30, "notes": "", "parallel": false}, {"id": "c3", "title": "解散", "start": "", "dur": 15, "min": null, "max": null, "notes": "退館時間をプランナーさんに確認（前は20:00までと聞いていた）", "parallel": false}]}], "advice": ["\u003cb>披露宴は16:30〜19:30の180分で組んでます。\u003c/b>前半83分（入場〜中座）＋後半97分（再入場〜エンドロール）。エンドロールが19:30に終わるイメージ。", "\u003cb>前半は17:53に終わります。\u003c/b>目安の17:50より少しだけ後ろ。フリータイムを15分で組んでるので、20分取ると17:58になります。", "\u003cb>ケーキ入刀のあとのフリータイムは、前のフリータイムにまとめました。\u003c/b>15卓まとめて撮るので、司会者さんにアナウンスしてもらいます（15〜20分）。", "\u003cb>ファーストミートは14:00〜14:45。\u003c/b>ふたりのときはふたりでチャペルに、親ファーストミートは親族9人に先に入ってもらってふたりが外から入る。この中で司会者さんとの打ち合わせも。\u003cb style=\"color:var(--bad)\">三脚を忘れずに。\u003c/b>", "\u003cb>アフターセレモニーは20分（16:00〜16:20）にしました。\u003c/b>披露宴の16:30まで10分の移動時間になります。", "\u003cb>水泳ダービーは、中座中に投票用ムービーで予想 → 後半に5分でレースと結果発表。\u003c/b>再入場では景品を先に司会者さんから言ってもらって盛り上げます。", "\u003cb>後半に予備を15分入れてます。\u003c/b>フリースローがのびたり、換気が10分かかったりしても19:30に収まります。使わなければ歓談が増えるだけ。", "\u003cb>親謝辞はなし。\u003c/b>両親へのプレゼント・スピーチを会場のいちばん後ろでやって、そのままふたりの挨拶で締めて、歩いて退場します。", "\u003cb>披露宴が19:30までになったので、送賓は19:30〜20:00。\u003c/b>お着替え・解散まで入れると20:30ごろ。退館時間（前は20:00までと聞いていた）と延長料金はプランナーさんに確認を。"]}</script><script id="code">
+(function(){
+"use strict";
+var stateEl=document.getElementById("state");
+var state=JSON.parse(stateEl.textContent);
+var BASE=state.updated;
+var DRAFT_KEY="ts-draft-v2";
+var dirty=false, openId=null, delId=null, artifactNs=null, artifactReady=false, saving=false, msg="", msgErr=false;
+
+try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
+  if(d&&d.base===BASE&&d.state){state=d.state;dirty=true;}else if(d){localStorage.removeItem(DRAFT_KEY);}}catch(e){}
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toMin(t){if(!t)return null;var m=/^(\d{1,2}):(\d{2})/.exec(t);return m?(+m[1])*60+(+m[2]):null;}
+function fmt(m){if(m==null)return "--:--";m=Math.round(m);var h=Math.floor(m/60),mm=((m%60)+60)%60;return h+":"+(mm<10?"0":"")+mm;}
+function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function num(v){var n=parseInt(v,10);return isNaN(n)?null:n;}
+
+function compute(){
+  var cursor=null,rows={},secs={};
+  state.sections.forEach(function(sec){
+    var total=0,first=null,last=null;
+    sec.items.forEach(function(it){
+      var fixed=toMin(it.start);
+      var s=fixed!=null?fixed:(cursor==null?0:cursor);
+      var gap=(fixed!=null&&cursor!=null&&!it.parallel)?fixed-cursor:0;
+      var dur=Math.max(0,+it.dur||0), e=s+dur;
+      var st=null;
+      if(it.min!=null&&dur<it.min)st="short";else if(it.max!=null&&dur>it.max)st="long";else if(it.min!=null||it.max!=null)st="ok";
+      rows[it.id]={s:s,e:e,gap:gap,st:st,prevEnd:cursor};
+      if(!it.parallel){cursor=e;total+=dur;if(first==null)first=s;last=e;}
+    });
+    secs[sec.id]={total:total,first:first,last:last};
+  });
+  return {rows:rows,secs:secs};
+}
+function rangeText(it){
+  if(it.min==null&&it.max==null)return "";
+  if(it.min!=null&&it.max!=null)return it.min===it.max?it.min+"分":it.min+"〜"+it.max+"分";
+  return it.min!=null?it.min+"分〜":"〜"+it.max+"分";
+}
+function feedback(c){
+  var out=[];
+  state.sections.forEach(function(sec){
+    var t=c.secs[sec.id];
+    if(sec.target){
+      var diff=t.total-sec.target;
+      if(diff>0)out.push({lv:"bad",id:null,sec:sec.id,t:sec.name+"が目標より"+diff+"分オーバー（"+t.total+"分／"+sec.target+"分）"});
+      else if(diff<0)out.push({lv:"info",id:null,sec:sec.id,t:sec.name+"はあと"+(-diff)+"分あります（"+t.total+"分／"+sec.target+"分）"});
+      else out.push({lv:"ok",id:null,sec:sec.id,t:sec.name+"はぴったり"+sec.target+"分です"});
+    }
+    sec.items.forEach(function(it){
+      var r=c.rows[it.id];
+      if(r.gap<0)out.push({lv:"bad",id:it.id,t:"「"+it.title+"」が前の項目と"+(-r.gap)+"分重なっています"});
+      else if(r.gap>0)out.push({lv:"info",id:it.id,t:"「"+it.title+"」の前に"+r.gap+"分の空き（"+fmt(r.prevEnd)+"〜"+fmt(r.s)+"）"});
+      if(r.st==="short")out.push({lv:"warn",id:it.id,t:"「"+it.title+"」"+it.dur+"分は短め（相場 "+rangeText(it)+"）"});
+      if(r.st==="long")out.push({lv:"warn",id:it.id,t:"「"+it.title+"」"+it.dur+"分は長め（相場 "+rangeText(it)+"）"});
+    });
+  });
+  var order={bad:0,warn:1,info:2,ok:3};
+  out.sort(function(a,b){return order[a.lv]-order[b.lv];});
+  return out;
+}
+
+function rowHTML(it,r){
+  var cls="row"+(it.parallel?" par":"")+(it.start?" fixed":"");
+  var h="";
+  if(r.gap>0)h+='<li class="gap plus" aria-label="空き時間">空き '+r.gap+'分（'+fmt(r.prevEnd)+'〜'+fmt(r.s)+'）</li>';
+  if(r.gap<0)h+='<li class="gap minus">前の項目と '+(-r.gap)+'分 重なっています</li>';
+  h+='<li class="'+cls+'" id="row-'+it.id+'">';
+  h+='<div class="time"><b>'+fmt(r.s)+'</b>'+(it.parallel?'':'〜'+fmt(r.e))+'</div><div class="rail" aria-hidden="true"></div>';
+  h+='<div class="main"><button class="ttl" data-act="toggle" data-id="'+it.id+'" aria-expanded="'+(openId===it.id)+'">'+esc(it.title||"（名前なし）")+'</button>';
+  if(it.alert)h+='<div class="alert">'+esc(it.alert)+'</div>';
+  if(it.notes)h+='<div class="notes">'+esc(it.notes)+'</div>';
+  var chips="";
+  if(it.start)chips+='<span class="chip fix">時刻固定 '+esc(it.start)+'</span>';
+  if(it.parallel)chips+='<span class="chip par">並行（時間に数えない）</span>';
+  if(r.st)chips+='<span class="chip '+r.st+'">相場 '+rangeText(it)+(r.st==="short"?' ・短め':r.st==="long"?' ・長め':' ・OK')+'</span>';
+  if(chips)h+='<div class="chips">'+chips+'</div>';
+  h+='</div>';
+  h+='<div class="ctl">';
+  if(!it.parallel){
+    h+='<div class="dur"><button data-act="minus" data-id="'+it.id+'" aria-label="'+esc(it.title)+'を5分短く">−</button>'+
+      '<input type="number" min="0" step="1" inputmode="numeric" id="f-'+it.id+'-dur" data-id="'+it.id+'" data-field="dur" value="'+esc(it.dur)+'" aria-label="'+esc(it.title)+'の所要時間（分）">分'+
+      '<button data-act="plus" data-id="'+it.id+'" aria-label="'+esc(it.title)+'を5分長く">＋</button></div>';
+  }
+  h+='<div class="acts"><button data-act="up" data-id="'+it.id+'" aria-label="上へ">↑ 上へ</button><button data-act="down" data-id="'+it.id+'" aria-label="下へ">↓ 下へ</button><button data-act="toggle" data-id="'+it.id+'">'+(openId===it.id?'閉じる':'編集')+'</button></div>';
+  h+='</div>';
+  if(openId===it.id){
+    var p='f-'+it.id+'-';
+    h+='<div class="edit">'+
+      '<label class="w2">項目名<input type="text" id="'+p+'title" data-id="'+it.id+'" data-field="title" value="'+esc(it.title)+'"></label>'+
+      '<label>開始時刻（固定するとき）<input type="time" id="'+p+'start" data-id="'+it.id+'" data-field="start" value="'+esc(it.start)+'"></label>'+
+      '<label>所要（分）<input type="number" min="0" id="'+p+'dur2" data-id="'+it.id+'" data-field="dur" value="'+esc(it.dur)+'"></label>'+
+      '<label>相場の下限（分）<input type="number" min="0" id="'+p+'min" data-id="'+it.id+'" data-field="min" value="'+esc(it.min==null?"":it.min)+'"></label>'+
+      '<label>相場の上限（分）<input type="number" min="0" id="'+p+'max" data-id="'+it.id+'" data-field="max" value="'+esc(it.max==null?"":it.max)+'"></label>'+
+      '<label class="chk w2"><input type="checkbox" id="'+p+'parallel" data-id="'+it.id+'" data-field="parallel"'+(it.parallel?' checked':'')+'>ほかと並行（時間に数えない）</label>'+
+      '<label class="w4">赤字の注意書き<input type="text" id="'+p+'alert" data-id="'+it.id+'" data-field="alert" value="'+esc(it.alert||"")+'"></label>'+
+      '<label class="w4">メモ<textarea id="'+p+'notes" data-id="'+it.id+'" data-field="notes">'+esc(it.notes)+'</textarea></label>'+
+      '<div class="foot"><span style="font-size:12px;color:var(--muted)">開始時刻を空にすると、前の項目の終わりから自動で続きます。</span>'+
+      (delId===it.id?'<span><span style="font-size:13px;margin-right:6px">この項目を削除しますか？</span><button class="btn danger" data-act="delyes" data-id="'+it.id+'">削除する</button> <button class="btn" data-act="delno">やめる</button></span>':
+      '<button class="btn danger" data-act="del" data-id="'+it.id+'">この項目を削除</button>')+'</div></div>';
+  }
+  h+='</li>';
+  return h;
+}
+
+function render(){
+  var app=document.getElementById("app");
+  var ae=document.activeElement, fid=ae&&ae.id?ae.id:null, s0=null, s1=null;
+  try{if(fid){s0=ae.selectionStart;s1=ae.selectionEnd;}}catch(e){}
+  var c=compute(), fb=feedback(c);
+  var recep=state.sections.filter(function(s){return s.target;})[0];
+  var rt=recep?c.secs[recep.id]:null;
+  var h='';
+  h+='<header class="top"><div><div class="eyebrow">WEDDING DAY SCHEDULE</div><h1>'+esc(state.title)+'</h1><div class="date">挙式日　'+esc(state.date)+'</div></div>';
+  h+='<div><div class="savebar"><span class="savestate'+(dirty?' dirty':'')+'">'+(dirty?'保存していない変更があります':'保存済み（'+esc(new Date(state.updated).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'）')+'</span>'+
+    '<button class="btn" data-act="revert"'+(dirty?'':' disabled')+'>変更を取り消す</button>'+
+    '<button class="btn primary" data-act="save"'+(dirty&&artifactNs&&!saving?'':' disabled')+'>'+(saving?'保存中…':'変更を保存')+'</button></div>'+
+    (msg?'<div class="msg'+(msgErr?' err':'')+'">'+esc(msg)+'</div>':'')+
+    (!artifactNs&&artifactReady?'<div class="msg">この画面では保存できません。変更はこのブラウザだけに一時保存されます。</div>':'')+'</div></header>';
+  if(recep){
+    var diff=rt.total-recep.target, pct=Math.min(100,rt.total/recep.target*100);
+    var nW=fb.filter(function(f){return f.lv==="warn";}).length, nB=fb.filter(function(f){return f.lv==="bad";}).length;
+    h+='<div class="summary">'+
+      '<div class="tile"><div class="lbl">披露宴の合計</div><div class="big '+(diff>0?'c-bad':'c-ok')+'">'+rt.total+'<small>分 ／ '+recep.target+'分</small></div><div class="bar'+(diff>0?' over':'')+'"><i style="width:'+pct+'%"></i></div><div class="sub">'+(diff>0?diff+'分オーバー':diff<0?'あと'+(-diff)+'分':'ぴったり')+'</div></div>'+
+      '<div class="tile"><div class="lbl">披露宴の時間</div><div class="big">'+fmt(rt.first)+'<small> 〜 </small>'+fmt(rt.last)+'</div><div class="sub">目標どおりなら '+fmt(rt.first+recep.target)+' に終了</div></div>'+
+      '<div class="tile"><div class="lbl">相場チェック</div><div class="big '+(nW+nB?'c-warn':'c-ok')+'">'+(nW+nB)+'<small> 件の確認ポイント</small></div><div class="sub">相場から外れた所要時間・重なり・オーバー</div></div>'+
+    '</div>';
+  }
+  h+='<div class="layout"><main>';
+  state.sections.forEach(function(sec){
+    var t=c.secs[sec.id];
+    h+='<section class="sec" aria-label="'+esc(sec.name)+'"><div class="sec-h"><h2>'+esc(sec.name)+'</h2><div class="sec-meta">'+fmt(t.first)+'〜'+fmt(t.last)+'　合計 <b>'+t.total+'分</b>'+(sec.target?'／目標 '+sec.target+'分':'')+'</div></div>';
+    if(sec.target){
+      h+='<div class="sec-target"><label style="font-size:13px;color:var(--muted)">目標時間（分）　<input type="number" min="0" id="f-'+sec.id+'-target" data-sec="'+sec.id+'" data-field="target" value="'+esc(sec.target)+'" style="width:70px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)"></label></div>';
+    }
+    h+='<ol class="tl">';
+    sec.items.forEach(function(it){h+=rowHTML(it,c.rows[it.id]);});
+    h+='</ol><button class="add" data-act="add" data-sec="'+sec.id+'">＋ 「'+esc(sec.name)+'」に項目を追加</button></section>';
+  });
+  h+='</main><aside class="side">';
+  h+='<div class="panel"><h3>いまの状態</h3><p class="hint">押すとその項目に移動します。所要時間を変えると自動で更新されます。</p><ul class="fb">';
+  if(!fb.length)h+='<li class="ok"><button>気になる点はありません</button></li>';
+  fb.forEach(function(f){h+='<li class="'+f.lv+'"><button data-act="jump" data-id="'+(f.id||"")+'" data-sec="'+(f.sec||"")+'">'+esc(f.t)+'</button></li>';});
+  h+='</ul><div class="legend"><span class="chip ok">相場内</span><span class="chip short">短め・長め</span><span class="chip fix">時刻固定</span></div></div>';
+  h+='<div class="panel"><h3>所要時間のフィードバック</h3><p class="hint">一般的な相場と、マップの内容から見たポイントです。</p><ol class="adv">';
+  (state.advice||[]).forEach(function(a){h+='<li>'+a+'</li>';});
+  h+='</ol></div></aside></div>';
+  app.innerHTML=h;
+  if(fid){var el=document.getElementById(fid);if(el){el.focus();try{if(s0!=null)el.setSelectionRange(s0,s1);}catch(e){}}}
+}
+
+function findItem(id){for(var i=0;i<state.sections.length;i++){var its=state.sections[i].items;for(var j=0;j<its.length;j++)if(its[j].id===id)return{sec:state.sections[i],i:j,it:its[j]};}return null;}
+function changed(){dirty=true;msg="";try{localStorage.setItem(DRAFT_KEY,JSON.stringify({base:BASE,state:state}));}catch(e){}render();}
+
+document.getElementById("app").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var act=b.dataset.act,id=b.dataset.id,f=id?findItem(id):null;
+  if(act==="toggle"){openId=openId===id?null:id;delId=null;render();return;}
+  if(act==="minus"&&f){f.it.dur=Math.max(0,(+f.it.dur||0)-5);changed();return;}
+  if(act==="plus"&&f){f.it.dur=(+f.it.dur||0)+5;changed();return;}
+  if(act==="up"&&f&&f.i>0){var a=f.sec.items;a.splice(f.i-1,0,a.splice(f.i,1)[0]);changed();return;}
+  if(act==="down"&&f&&f.i<f.sec.items.length-1){var a2=f.sec.items;a2.splice(f.i+1,0,a2.splice(f.i,1)[0]);changed();return;}
+  if(act==="del"){delId=id;render();return;}
+  if(act==="delno"){delId=null;render();return;}
+  if(act==="delyes"&&f){f.sec.items.splice(f.i,1);delId=null;openId=null;changed();return;}
+  if(act==="add"){var sec=state.sections.filter(function(s){return s.id===b.dataset.sec;})[0];if(!sec)return;var nid=uid();sec.items.push({id:nid,title:"新しい項目",start:"",dur:5,min:null,max:null,notes:"",parallel:false});openId=nid;changed();var t=document.getElementById("f-"+nid+"-title");if(t){t.focus();t.select();}return;}
+  if(act==="jump"){var target=id?document.getElementById("row-"+id):document.querySelector('[aria-label="'+(state.sections.filter(function(s){return s.id===b.dataset.sec;})[0]||{}).name+'"]');
+    if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("flash");setTimeout(function(){target.classList.remove("flash");},1200);}return;}
+  if(act==="revert"){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}state=JSON.parse(stateEl.textContent);dirty=false;openId=null;msg="";render();return;}
+  if(act==="save"){save();return;}
+});
+document.getElementById("app").addEventListener("input",function(e){
+  var el=e.target,field=el.dataset.field;if(!field)return;
+  if(el.dataset.sec){var sec=state.sections.filter(function(s){return s.id===el.dataset.sec;})[0];if(sec){sec.target=num(el.value)||0;changed();}return;}
+  var f=findItem(el.dataset.id);if(!f)return;
+  if(field==="dur")f.it.dur=Math.max(0,num(el.value)||0);
+  else if(field==="min"||field==="max")f.it[field]=num(el.value);
+  else if(field==="parallel")f.it.parallel=el.checked;
+  else f.it[field]=el.value;
+  changed();
+});
+
+function buildDoc(){
+  var reset=(document.head&&document.head.querySelector("style"))?document.head.querySelector("style").textContent:":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
+  var css=document.getElementById("css").textContent;
+  var code=document.getElementById("code").textContent;
+  var json=JSON.stringify(state).replace(/</g,"\\u003c");
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+
+    '<title>挙式当日タイムスケジュール</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">'+
+    '<style id="css">'+css+'</style><div class="wrap" id="app"><p style="color:var(--muted)">タイムスケジュールを読み込んでいます…</p></div>'+
+    '<script type="application/json" id="state">'+json+'<\/script><script id="code">'+code+'<\/script></body></html>';
+}
+function save(){
+  if(!artifactNs||saving)return;
+  saving=true;state.updated=new Date().toISOString();render();
+  artifactNs.publish(buildDoc()).then(function(){
+    try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+    dirty=false;saving=false;msg="保存しました";msgErr=false;BASE=state.updated;render();
+  },function(err){
+    saving=false;var code=err&&err.code;
+    if(code==="conflict"){msg="ほかの人が先に保存しました。最新の内容に切り替わります。";}
+    else if(code==="not_granted"||code==="not_writer"){msg="このアカウントでは保存できません（閲覧のみ）。";artifactNs=null;}
+    else msg="保存できませんでした。少し待ってからもう一度「変更を保存」を押してください。";
+    msgErr=true;render();
+  });
+}
+
+render();
+if(window.claude&&window.claude.use){
+  window.claude.use("artifact").then(function(ns){artifactNs=ns;artifactReady=true;render();},function(){artifactReady=true;render();});
+}else{artifactReady=true;render();}
+})();
+</script>
